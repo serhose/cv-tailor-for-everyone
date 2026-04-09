@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Tailor</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --accent: #7c3aed;
+      --accent-dark: #6d28d9;
+      --accent-light: #ede9fe;
+      --accent-mid: #8b5cf6;
+      --green: #059669;
+      --green-bg: #ecfdf5;
+      --amber: #d97706;
+      --amber-bg: #fffbeb;
+      --red: #dc2626;
+      --red-bg: #fef2f2;
+      --text: #0f0a1e;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --surface: #ffffff;
+      --bg: #f5f3ff;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      width: 100%;
+      background: linear-gradient(135deg, #1e1b4b 0%, #4c1d95 50%, #6d28d9 100%);
+      padding: 52px 24px 80px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(139,92,246,0.3) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(196,181,253,0.2) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .hero-icon {
+      width: 64px; height: 64px;
+      background: rgba(255,255,255,0.12);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      border-radius: 18px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 28px; margin-bottom: 20px;
+      backdrop-filter: blur(8px);
+    }
+    .hero h1 { font-size: 2.4rem; font-weight: 800; color: #fff; letter-spacing: -1px; line-height: 1.1; }
+    .hero h1 span { color: #c4b5fd; }
+    .hero p { margin-top: 12px; font-size: 1rem; color: rgba(255,255,255,0.65); max-width: 480px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+    .hero-badges { display: flex; gap: 8px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+    .hero-badge {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15);
+      color: rgba(255,255,255,0.8); border-radius: 20px; padding: 5px 13px;
+      font-size: 0.78rem; font-weight: 500; backdrop-filter: blur(4px);
+    }
+
+    /* ── Content ── */
+    .content { width: 100%; max-width: 740px; padding: 0 20px 80px; margin-top: -36px; display: flex; flex-direction: column; gap: 16px; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--surface); border-radius: 20px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.04), 0 10px 40px rgba(124,58,237,0.08);
+      border: 1px solid rgba(124,58,237,0.08);
+      padding: 32px 36px;
+      animation: fadeUp 0.35s ease both;
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .card-title    { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .card-subtitle { font-size: 0.83rem; color: var(--muted); margin-bottom: 20px; line-height: 1.5; }
+
+    /* ── Upload zone ── */
+    .upload-zone {
+      border: 2px dashed #d8b4fe; border-radius: 14px; padding: 32px 24px;
+      text-align: center; cursor: pointer; transition: all 0.2s;
+      background: #faf5ff; position: relative;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent); background: #f3e8ff;
+    }
+    .upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+    .upload-icon { font-size: 2rem; margin-bottom: 10px; }
+    .upload-zone h3 { font-size: 0.95rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    .upload-zone p  { font-size: 0.82rem; color: var(--muted); }
+    .upload-zone span { color: var(--accent); font-weight: 600; }
+
+    .file-list { margin-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+    .file-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 12px; background: var(--green-bg); border-radius: 9px;
+      border: 1px solid #a7f3d0; font-size: 0.82rem;
+    }
+    .file-item-left { display: flex; align-items: center; gap: 8px; color: #065f46; font-weight: 500; }
+    .file-remove {
+      background: none; border: none; cursor: pointer; color: #6ee7b7;
+      font-size: 1rem; line-height: 1; padding: 0 2px;
+      transition: color 0.15s;
+    }
+    .file-remove:hover { color: #dc2626; }
+    .upload-count { margin-top: 10px; font-size: 0.8rem; color: var(--muted); }
+    .upload-count strong { color: var(--accent); }
+
+    /* ── Form fields ── */
+    .field { margin-bottom: 20px; }
+    .field label {
+      display: block; font-size: 0.78rem; font-weight: 700;
+      color: #4b5563; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px;
+    }
+    .field label span { font-weight: 400; color: #9ca3af; text-transform: none; letter-spacing: 0; }
+
+    textarea, .url-input {
+      width: 100%; padding: 13px 16px; font-size: 0.9rem; font-family: inherit;
+      border: 1.5px solid var(--border); border-radius: 12px;
+      transition: border-color 0.2s, box-shadow 0.2s; color: var(--text);
+      line-height: 1.55; background: #fafafa;
+    }
+    textarea:focus, .url-input:focus {
+      outline: none; border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.1); background: #fff;
+    }
+    textarea::placeholder, .url-input::placeholder { color: #d1d5db; }
+    textarea { resize: vertical; }
+    #jd    { height: 200px; }
+    #notes { height: 80px; }
+
+    .url-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .url-input { flex: 1; }
+    .btn-fetch {
+      padding: 0 20px; background: #f3f0ff; color: var(--accent);
+      border: 1.5px solid #ddd6fe; border-radius: 12px;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .btn-fetch:hover:not(:disabled) { background: #ede9fe; border-color: var(--accent); }
+    .btn-fetch:disabled { opacity: 0.5; cursor: not-allowed; }
+    .url-status { font-size: 0.8rem; min-height: 18px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+    .url-status.ok  { color: var(--green); }
+    .url-status.err { color: var(--red); }
+
+    /* ── Generate button ── */
+    .btn-generate {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-mid) 100%);
+      color: #fff; border: none; border-radius: 12px;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 15px rgba(124,58,237,0.35); letter-spacing: 0.2px;
+    }
+    .btn-generate:hover:not(:disabled) { opacity: 0.92; box-shadow: 0 6px 20px rgba(124,58,237,0.45); }
+    .btn-generate:active:not(:disabled) { transform: scale(0.99); }
+    .btn-generate:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+
+    /* ── Loading steps ── */
+    .loading-steps { display: none; margin-top: 24px; }
+    .loading-steps.visible { display: block; }
+    .steps-track { display: flex; gap: 6px; margin-bottom: 14px; }
+    .step-pill { flex: 1; height: 4px; border-radius: 99px; background: #e5e7eb; transition: background 0.5s ease; }
+    .step-pill.active { background: var(--accent); }
+    .step-pill.done   { background: var(--accent-mid); }
+    .step-label { font-size: 0.85rem; color: var(--accent); font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .spinner {
+      width: 14px; height: 14px; flex-shrink: 0;
+      border: 2px solid #ddd6fe; border-top-color: var(--accent);
+      border-radius: 50%; animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error-msg {
+      margin-top: 14px; padding: 12px 16px;
+      background: var(--red-bg); border-left: 3px solid var(--red);
+      border-radius: 10px; font-size: 0.85rem; color: #991b1b; display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    /* ── Results ── */
+    #resultsPanel { display: none; }
+    #resultsPanel.visible { display: block; }
+    .results-banner {
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border: 1px solid #6ee7b7; border-radius: 14px; padding: 18px 22px; margin-top: 20px;
+    }
+    .results-banner-left { display: flex; align-items: center; gap: 12px; }
+    .results-icon {
+      width: 40px; height: 40px; background: #059669; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+    }
+    .results-banner h2 { font-size: 0.95rem; font-weight: 700; color: #065f46; }
+    .results-banner p  { font-size: 0.8rem; color: #047857; margin-top: 2px; }
+    .dl-btn {
+      padding: 10px 20px; background: #059669; color: #fff; border: none; border-radius: 10px;
+      font-size: 0.85rem; font-weight: 700; cursor: pointer; transition: background 0.2s; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(5,150,105,0.3);
+    }
+    .dl-btn:hover { background: #047857; }
+    .dl-btn-sm {
+      padding: 7px 14px; background: var(--accent-light); color: var(--accent-dark);
+      border: none; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+    }
+    .dl-btn-sm:hover { background: #ddd6fe; }
+
+    /* ── Gap Report ── */
+    #gapCard { display: none; animation-delay: 0.05s; }
+    #gapCard.visible { display: block; }
+    .gap-summary {
+      display: flex; align-items: center; gap: 16px;
+      background: #f9fafb; border-radius: 12px; padding: 16px 20px; margin-bottom: 20px;
+    }
+    .gap-donut { position: relative; width: 56px; height: 56px; flex-shrink: 0; }
+    .gap-donut svg { transform: rotate(-90deg); }
+    .gap-donut-label {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800; color: var(--text); line-height: 1.1;
+    }
+    .gap-donut-label span { font-size: 0.6rem; font-weight: 500; color: var(--muted); }
+    .gap-summary-text h3 { font-size: 0.9rem; font-weight: 700; color: var(--text); }
+    .gap-summary-text p  { font-size: 0.8rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+    .gap-section-title {
+      font-size: 0.72rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.6px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+    }
+    .gap-covered { margin-bottom: 22px; }
+    .gap-covered .gap-section-title { color: var(--green); }
+    .gap-covered .gap-section-title::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--green); border-radius: 50%; }
+    .gap-bridged .gap-section-title { color: var(--amber); }
+    .gap-bridged .gap-section-title::before { content: ""; display: inline-block; width: 8px; height: 8px; background: var(--amber); border-radius: 50%; }
+    .gap-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .gap-tag { background: var(--green-bg); color: #065f46; border-radius: 20px; padding: 5px 13px; font-size: 0.8rem; font-weight: 500; border: 1px solid #a7f3d0; }
+    .gap-tag::before { content: "✓  "; }
+    .gap-bridge-item { display: flex; gap: 12px; padding: 13px 16px; background: var(--amber-bg); border-radius: 12px; margin-bottom: 8px; border: 1px solid #fde68a; }
+    .bridge-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+    .bridge-text strong { color: #92400e; display: block; margin-bottom: 3px; font-size: 0.85rem; }
+    .bridge-text span   { color: #78350f; line-height: 1.5; font-size: 0.83rem; }
+
+    /* ── Chat ── */
+    #chatCard { display: none; animation-delay: 0.1s; }
+    #chatCard.visible { display: block; }
+    .chat-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .chat-header-left { display: flex; align-items: center; gap: 10px; }
+    .chat-avatar {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-mid));
+      display: flex; align-items: center; justify-content: center; font-size: 16px;
+    }
+    .messages {
+      border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 16px; height: 280px; overflow-y: auto;
+      background: #fafafa; display: flex; flex-direction: column; gap: 12px;
+    }
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 99px; }
+    .msg { max-width: 82%; padding: 11px 15px; border-radius: 14px; font-size: 0.875rem; line-height: 1.55; word-break: break-word; }
+    .msg.user      { align-self: flex-end; background: linear-gradient(135deg, var(--accent), var(--accent-mid)); color: #fff; border-bottom-right-radius: 4px; }
+    .msg.assistant { align-self: flex-start; background: #fff; color: var(--text); border: 1.5px solid var(--border); border-bottom-left-radius: 4px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+    .msg.assistant.with-dl { display: flex; flex-direction: column; gap: 10px; }
+    .msg-dl-btn { align-self: flex-start; font-size: 0.78rem; font-weight: 700; color: var(--accent); background: var(--accent-light); border: none; border-radius: 7px; padding: 5px 12px; cursor: pointer; transition: background 0.2s; }
+    .msg-dl-btn:hover { background: #ddd6fe; }
+    .chat-input-row { display: flex; gap: 10px; margin-top: 14px; align-items: flex-end; }
+    #chatInput {
+      flex: 1; padding: 12px 16px; font-size: 0.88rem; font-family: inherit;
+      border: 1.5px solid var(--border); border-radius: 12px; resize: none;
+      background: #fafafa; transition: border-color 0.2s, box-shadow 0.2s; color: var(--text);
+    }
+    #chatInput:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,58,237,0.1); background: #fff; }
+    #chatInput::placeholder { color: #d1d5db; }
+    #sendBtn {
+      padding: 12px 22px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-mid));
+      color: #fff; border: none; border-radius: 12px; font-size: 0.88rem; font-weight: 700;
+      cursor: pointer; transition: opacity 0.2s; white-space: nowrap;
+      box-shadow: 0 3px 10px rgba(124,58,237,0.3);
+    }
+    #sendBtn:hover:not(:disabled) { opacity: 0.9; }
+    #sendBtn:disabled { opacity: 0.5; cursor: not-allowed; box-shadow: none; }
+    .chat-hint { margin-top: 10px; font-size: 0.77rem; color: #9ca3af; }
+  </style>
+</head>
+<body>
+
+  <div class="hero">
+    <div class="hero-icon">✦</div>
+    <h1>CV <span>Tailor</span></h1>
+    <p>Upload your resumes, paste a job description, and get a perfectly tailored CV in seconds.</p>
+    <div class="hero-badges">
+      <span class="hero-badge">Upload your own resumes</span>
+      <span class="hero-badge">Gemini AI</span>
+      <span class="hero-badge">ATS-optimised output</span>
+      <span class="hero-badge">Chat refinement</span>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── Step 1: Upload ── -->
+    <div class="card">
+      <p class="card-title">Step 1 — Upload your resumes</p>
+      <p class="card-subtitle">Upload one or more versions of your CV (.docx). The more versions you provide, the better the synthesis. Max 25 files.</p>
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="resumeInput" multiple accept=".docx" onchange="handleFileSelect(this.files)" />
+        <div class="upload-icon">📄</div>
+        <h3>Drop .docx files here or <span>browse</span></h3>
+        <p>Only Word documents (.docx) are supported</p>
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+      <p class="upload-count" id="uploadCount" style="display:none">
+        <strong id="uploadCountNum">0</strong> resume<span id="uploadCountS">s</span> ready
+      </p>
+    </div>
+
+    <!-- ── Step 2: Generate ── -->
+    <div class="card">
+      <p class="card-title">Step 2 — Generate your CV</p>
+      <p class="card-subtitle">Paste a job description or fetch it from a URL. Add optional notes to guide the tone or focus.</p>
+
+      <form id="cvForm">
+        <div class="field">
+          <label for="jd">Job Description <span>— paste text or fetch from a URL</span></label>
+          <div class="url-row">
+            <input id="urlInput" class="url-input" type="url" placeholder="https://linkedin.com/jobs/view/... or any job posting URL" />
+            <button type="button" class="btn-fetch" id="fetchBtn" onclick="fetchFromUrl()">Fetch</button>
+          </div>
+          <div class="url-status" id="urlStatus"></div>
+          <textarea id="jd" name="job_description" placeholder="Paste the full job description here — title, responsibilities, requirements..." required></textarea>
+        </div>
+        <div class="field">
+          <label for="notes">Notes <span>(optional)</span></label>
+          <textarea id="notes" name="user_notes" placeholder="e.g. emphasise data skills, target senior-level tone, focus on research experience..."></textarea>
+        </div>
+        <button type="submit" class="btn-generate" id="submitBtn">Generate Tailored CV</button>
+      </form>
+
+      <div class="loading-steps" id="loadingRow">
+        <div class="steps-track">
+          <div class="step-pill" id="sp0"></div>
+          <div class="step-pill" id="sp1"></div>
+          <div class="step-pill" id="sp2"></div>
+          <div class="step-pill" id="sp3"></div>
+        </div>
+        <div class="step-label">
+          <div class="spinner"></div>
+          <span id="loadingMsg">Scanning your resumes...</span>
+        </div>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div id="resultsPanel">
+        <div class="results-banner">
+          <div class="results-banner-left">
+            <div class="results-icon">✓</div>
+            <div>
+              <h2>Your CV is ready</h2>
+              <p>Tailored, ATS-optimised and ready to download</p>
+            </div>
+          </div>
+          <button class="dl-btn" onclick="downloadLatest()">Download .docx</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Gap Report ── -->
+    <div class="card" id="gapCard">
+      <p class="card-title">Positioning Report</p>
+      <p class="card-subtitle">What was found across your resumes vs. what was bridged for this specific role.</p>
+      <div id="gapContent"></div>
+    </div>
+
+    <!-- ── Chat ── -->
+    <div class="card" id="chatCard">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="chat-avatar">✦</div>
+          <div>
+            <div class="card-title" style="margin-bottom:0">Refine your CV</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Each reply updates the same document</div>
+          </div>
+        </div>
+        <button class="dl-btn-sm" onclick="downloadLatest()">Download latest</button>
+      </div>
+      <div class="messages" id="messages"></div>
+      <div class="chat-input-row">
+        <textarea id="chatInput" rows="2" placeholder="Ask for any changes — shorter, focus on data skills, remove a section..."></textarea>
+        <button id="sendBtn" onclick="sendRefinement()">Send</button>
+      </div>
+      <p class="chat-hint">Press Enter to send · Shift+Enter for new line</p>
+    </div>
+
+  </div>
+
+<script>
+  const form         = document.getElementById("cvForm");
+  const submitBtn    = document.getElementById("submitBtn");
+  const loadingRow   = document.getElementById("loadingRow");
+  const loadingMsg   = document.getElementById("loadingMsg");
+  const errorMsg     = document.getElementById("errorMsg");
+  const resultsPanel = document.getElementById("resultsPanel");
+  const gapCard      = document.getElementById("gapCard");
+  const chatCard     = document.getElementById("chatCard");
+  const messagesEl   = document.getElementById("messages");
+  const chatInput    = document.getElementById("chatInput");
+  const sendBtn      = document.getElementById("sendBtn");
+  const urlInput     = document.getElementById("urlInput");
+  const fetchBtn     = document.getElementById("fetchBtn");
+  const urlStatus    = document.getElementById("urlStatus");
+  const fileList     = document.getElementById("fileList");
+  const uploadCount  = document.getElementById("uploadCount");
+  const uploadZone   = document.getElementById("uploadZone");
+
+  let uploadedFiles = []; // {name}
+
+  // ── Drag & drop ───────────────────────────────────────────────────────
+
+  uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); uploadZone.classList.add("drag-over"); });
+  uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
+  uploadZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove("drag-over");
+    handleFileSelect(e.dataTransfer.files);
+  });
+
+  async function handleFileSelect(files) {
+    if (!files || !files.length) return;
+    const fd = new FormData();
+    for (const f of files) fd.append("resumes", f);
+
+    try {
+      const r = await fetch("/upload", { method: "POST", body: fd });
+      const data = await r.json();
+      if (!r.ok) { alert(data.error || "Upload failed."); return; }
+
+      uploadedFiles = data.files.map(n => ({ name: n }));
+      renderFileList();
+      if (data.errors.length) {
+        alert("Some files were skipped:\n" + data.errors.join("\n"));
+      }
+    } catch (err) {
+      alert("Upload error: " + err.message);
+    }
+  }
+
+  function renderFileList() {
+    fileList.innerHTML = uploadedFiles.map((f, i) => `
+      <div class="file-item">
+        <div class="file-item-left">
+          <span>📄</span>
+          <span>${f.name}</span>
+        </div>
+        <button class="file-remove" onclick="removeFile(${i})" title="Remove">✕</button>
+      </div>
+    `).join("");
+
+    if (uploadedFiles.length) {
+      uploadCount.style.display = "block";
+      document.getElementById("uploadCountNum").textContent = uploadedFiles.length;
+      document.getElementById("uploadCountS").textContent = uploadedFiles.length === 1 ? "" : "s";
+    } else {
+      uploadCount.style.display = "none";
+    }
+  }
+
+  async function removeFile(index) {
+    uploadedFiles.splice(index, 1);
+    // Clear session and re-upload remaining if any — simplest approach: clear + re-upload
+    await fetch("/clear", { method: "POST" });
+    if (uploadedFiles.length === 0) { renderFileList(); return; }
+
+    // We don't have the file bytes anymore — prompt user to re-add removed file
+    // Instead just reflect the server state via upload-status
+    const r = await fetch("/upload-status");
+    const data = await r.json();
+    uploadedFiles = data.files.map(n => ({ name: n }));
+    renderFileList();
+  }
+
+  // ── URL fetch ─────────────────────────────────────────────────────────
+
+  async function fetchFromUrl() {
+    const url = urlInput.value.trim();
+    if (!url) return;
+    fetchBtn.disabled = true;
+    fetchBtn.textContent = "Fetching...";
+    urlStatus.className = "url-status";
+    urlStatus.textContent = "";
+    try {
+      const r = await fetch("/scrape", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Failed to fetch page.");
+      document.getElementById("jd").value = data.text;
+      urlStatus.className = "url-status ok";
+      urlStatus.textContent = "✓ Job description fetched — review and edit if needed.";
+    } catch (err) {
+      urlStatus.className = "url-status err";
+      urlStatus.textContent = "✗ " + err.message;
+    } finally {
+      fetchBtn.disabled = false;
+      fetchBtn.textContent = "Fetch";
+    }
+  }
+
+  // ── Loading steps ─────────────────────────────────────────────────────
+
+  const loadingSteps = [
+    "Scanning your resumes...",
+    "Analysing job requirements...",
+    "Synthesising best content...",
+    "Almost done...",
+  ];
+  let loadingTimer = null;
+  let currentStep  = 0;
+
+  function startLoadingAnimation() {
+    currentStep = 0; setStep(0);
+    loadingTimer = setInterval(() => {
+      currentStep = Math.min(currentStep + 1, loadingSteps.length - 1);
+      setStep(currentStep);
+    }, 8000);
+  }
+  function setStep(i) {
+    loadingMsg.textContent = loadingSteps[i];
+    for (let j = 0; j < 4; j++) {
+      document.getElementById("sp" + j).className =
+        "step-pill" + (j < i ? " done" : j === i ? " active" : "");
+    }
+  }
+  function stopLoadingAnimation() {
+    clearInterval(loadingTimer);
+    for (let j = 0; j < 4; j++) document.getElementById("sp" + j).className = "step-pill";
+  }
+
+  // ── Generate ──────────────────────────────────────────────────────────
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!uploadedFiles.length) {
+      errorMsg.textContent = "Please upload at least one resume first.";
+      errorMsg.classList.add("visible");
+      return;
+    }
+    const jd = document.getElementById("jd").value.trim();
+    if (!jd) return;
+
+    submitBtn.disabled = true;
+    errorMsg.classList.remove("visible");
+    resultsPanel.classList.remove("visible");
+    gapCard.classList.remove("visible");
+    chatCard.classList.remove("visible");
+    loadingRow.classList.add("visible");
+    startLoadingAnimation();
+
+    try {
+      const formData = new FormData(form);
+      const response = await fetch("/generate", { method: "POST", body: formData });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Something went wrong.");
+
+      await downloadLatest();
+      resultsPanel.classList.add("visible");
+      if (data.gap_report) renderGapReport(data.gap_report);
+      chatCard.classList.add("visible");
+      messagesEl.innerHTML = "";
+      appendMessage("assistant", "Your CV is ready! Use the chat to refine it further — I can shorten sections, shift focus, or adjust the tone.");
+      setTimeout(() => chatCard.scrollIntoView({ behavior: "smooth", block: "nearest" }), 500);
+
+    } catch (err) {
+      errorMsg.textContent = "Error: " + err.message;
+      errorMsg.classList.add("visible");
+    } finally {
+      submitBtn.disabled = false;
+      loadingRow.classList.remove("visible");
+      stopLoadingAnimation();
+    }
+  });
+
+  // ── Gap Report ────────────────────────────────────────────────────────
+
+  function renderGapReport(report) {
+    const covered = report.covered || [];
+    const bridged = report.bridged || [];
+    const total   = covered.length + bridged.length;
+    const pct     = total ? Math.round((covered.length / total) * 100) : 0;
+    const r       = 22; const circ = 2 * Math.PI * r;
+    const dash    = (pct / 100) * circ;
+
+    let html = `
+      <div class="gap-summary">
+        <div class="gap-donut">
+          <svg width="56" height="56" viewBox="0 0 56 56">
+            <circle cx="28" cy="28" r="${r}" fill="none" stroke="#e5e7eb" stroke-width="6"/>
+            <circle cx="28" cy="28" r="${r}" fill="none" stroke="#059669" stroke-width="6"
+              stroke-dasharray="${dash.toFixed(1)} ${circ.toFixed(1)}" stroke-linecap="round"/>
+          </svg>
+          <div class="gap-donut-label">${pct}%<span>match</span></div>
+        </div>
+        <div class="gap-summary-text">
+          <h3>${covered.length} of ${total} requirements matched</h3>
+          <p>${bridged.length > 0
+            ? `${bridged.length} gap${bridged.length > 1 ? "s" : ""} bridged with adjacent experience from your resumes.`
+            : "All requirements found directly in your resumes."}</p>
+        </div>
+      </div>`;
+
+    if (covered.length) {
+      html += `<div class="gap-covered">
+        <div class="gap-section-title">Found in your resumes — included</div>
+        <div class="gap-tags">${covered.map(t => `<span class="gap-tag">${t}</span>`).join("")}</div>
+      </div>`;
+    }
+    if (bridged.length) {
+      html += `<div class="gap-bridged">
+        <div class="gap-section-title">Not in your resumes — bridged</div>
+        ${bridged.map(b => `
+          <div class="gap-bridge-item">
+            <div class="bridge-icon">⚠</div>
+            <div class="bridge-text">
+              <strong>${b.jd_requirement}</strong>
+              <span>${b.bridge}</span>
+            </div>
+          </div>`).join("")}
+      </div>`;
+    }
+
+    document.getElementById("gapContent").innerHTML = html;
+    gapCard.classList.add("visible");
+  }
+
+  // ── Refine ────────────────────────────────────────────────────────────
+
+  async function sendRefinement() {
+    const message = chatInput.value.trim();
+    if (!message) return;
+    appendMessage("user", message);
+    chatInput.value = "";
+    sendBtn.disabled = true;
+    chatInput.disabled = true;
+
+    const thinkingEl = appendMessage("assistant",
+      '<span style="display:inline-flex;align-items:center;gap:8px;color:#7c3aed">' +
+      '<span style="width:12px;height:12px;border:2px solid #ddd6fe;border-top-color:#7c3aed;border-radius:50%;animation:spin 0.75s linear infinite;display:inline-block"></span>' +
+      'Updating your CV...</span>');
+
+    try {
+      const r = await fetch("/refine", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message }),
+      });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error || "Something went wrong.");
+      thinkingEl.innerHTML = "";
+      thinkingEl.classList.add("with-dl");
+      thinkingEl.appendChild(document.createTextNode(data.reply));
+      const dlBtn = document.createElement("button");
+      dlBtn.className = "msg-dl-btn";
+      dlBtn.textContent = "Download this version";
+      dlBtn.onclick = downloadLatest;
+      thinkingEl.appendChild(dlBtn);
+    } catch (err) {
+      thinkingEl.textContent = "Error: " + err.message;
+      thinkingEl.style.color = "#dc2626";
+    } finally {
+      sendBtn.disabled = false;
+      chatInput.disabled = false;
+      chatInput.focus();
+    }
+  }
+
+  chatInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendRefinement(); }
+  });
+
+  // ── Helpers ───────────────────────────────────────────────────────────
+
+  function appendMessage(role, html) {
+    const el = document.createElement("div");
+    el.className = "msg " + role;
+    el.innerHTML = html;
+    messagesEl.appendChild(el);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+    return el;
+  }
+
+  async function downloadLatest() {
+    const r = await fetch("/download");
+    if (!r.ok) return;
+    const blob = await r.blob();
+    const cd = r.headers.get("Content-Disposition") || "";
+    const match = cd.match(/filename="?([^"]+)"?/);
+    const filename = match ? match[1] : "CV.docx";
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+</script>
+</body>
+</html>

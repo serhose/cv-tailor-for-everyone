@@ -1,0 +1,7 @@
+flask
+gunicorn
+python-docx
+python-dotenv
+google-genai
+requests
+beautifulsoup4
